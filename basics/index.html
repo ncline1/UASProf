@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>An Interactive Guide to Unmanned Aircraft Systems</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #333333;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link.active {
+            color: #4A90E2;
+            border-bottom-color: #4A90E2;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .content-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .content-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tab-button.active {
+            background-color: #4A90E2;
+            color: white;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Chosen Palette: Calm Tech -->
+    <!-- Application Structure Plan: The application is structured into thematic, scrollable sections accessible via a sticky top navigation bar. This non-linear design allows students to jump to topics of interest, such as 'Drone Anatomy' or 'Global Regulations', rather than following the linear path of the source report. The structure prioritizes comparison and exploration. For example, the 'Anatomy' section uses interactive cards and a comparative chart to highlight the trade-offs between drone types, while the 'Regulations' section uses a dashboard with toggles to simplify the complex FAA vs. EASA rules. This task-oriented, thematic approach is chosen for superior usability and engagement in a digital learning context. -->
+    <!-- Visualization & Content Choices: Report Info: Table 1.1 (Drone Comparison) -> Goal: Compare -> Viz: Interactive Radar Chart -> Interaction: Hover to see details -> Justification: A radar chart provides an excellent multi-variable comparison at a glance, making the strengths and weaknesses of each drone type immediately apparent. Library: Chart.js. Report Info: FAA vs. EASA Rules -> Goal: Organize/Compare -> Presentation: Interactive Tabbed/Toggled Cards -> Interaction: Click to switch between rule sets (Recreational/Commercial) -> Justification: This interaction simplifies the dense regulatory tables, allowing users to focus on one set of rules at a time, making the information more digestible. Method: Vanilla JS + Tailwind CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header id="header" class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-md">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-gray-800">UAS Interactive Guide</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#anatomy" class="nav-link text-gray-600 hover:text-blue-500 border-b-2 border-transparent pb-1">Anatomy</a>
+                <a href="#technology" class="nav-link text-gray-600 hover:text-blue-500 border-b-2 border-transparent pb-1">Technology</a>
+                <a href="#sensors" class="nav-link text-gray-600 hover:text-blue-500 border-b-2 border-transparent pb-1">Sensors</a>
+                <a href="#applications" class="nav-link text-gray-600 hover:text-blue-500 border-b-2 border-transparent pb-1">Applications</a>
+                <a href="#regulations" class="nav-link text-gray-600 hover:text-blue-500 border-b-2 border-transparent pb-1">Regulations</a>
+                <a href="#future" class="nav-link text-gray-600 hover:text-blue-500 border-b-2 border-transparent pb-1">Future</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none">
+                <span class="text-3xl">☰</span>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden">
+            <a href="#anatomy" class="block text-center py-2 px-4 text-sm hover:bg-gray-200">Anatomy</a>
+            <a href="#technology" class="block text-center py-2 px-4 text-sm hover:bg-gray-200">Technology</a>
+            <a href="#sensors" class="block text-center py-2 px-4 text-sm hover:bg-gray-200">Sensors</a>
+            <a href="#applications" class="block text-center py-2 px-4 text-sm hover:bg-gray-200">Applications</a>
+            <a href="#regulations" class="block text-center py-2 px-4 text-sm hover:bg-gray-200">Regulations</a>
+            <a href="#future" class="block text-center py-2 px-4 text-sm hover:bg-gray-200">Future</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8">
+
+        <section id="intro" class="text-center mb-16">
+            <h2 class="text-4xl font-bold mb-4 text-gray-800">An Undergraduate's Guide to Unmanned Aircraft Systems</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600">This interactive guide translates a comprehensive report on unmanned aircraft into an explorable experience. Navigate through the sections to understand the core principles of drone design, technology, applications, and the regulations that govern their use.</p>
+        </section>
+
+        <section id="anatomy" class="mb-16 scroll-mt-24">
+            <h2 class="text-3xl font-bold mb-2 text-center">Drone Anatomy Explorer</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">The design of a drone's airframe is a direct reflection of its intended mission. Explore the four primary configurations, each offering a unique set of advantages and disadvantages. Click on a card to learn more.</p>
+            <div id="drone-types-grid" class="grid md:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+            <div class="mt-12 bg-white p-6 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold mb-4 text-center">Comparative Analysis of Drone Airframes</h3>
+                <p class="text-center text-gray-600 mb-6">This chart visualizes the key trade-offs between drone types. A larger shape indicates a higher rating in that category. Hover over points for details.</p>
+                <div class="chart-container">
+                    <canvas id="droneComparisonChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="technology" class="mb-16 scroll-mt-24">
+            <h2 class="text-3xl font-bold mb-2 text-center">Technology Deep Dive</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">A drone is a triumph of mechatronic integration. This section dissects the core subsystems that form the technological heart of every unmanned aircraft. Click on a component to see its function.</p>
+            <div id="tech-subsystems-container" class="bg-white p-8 rounded-xl shadow-lg"></div>
+        </section>
+
+        <section id="sensors" class="mb-16 scroll-mt-24">
+            <h2 class="text-3xl font-bold mb-2 text-center">Sensor & Payload Showcase</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">A drone is a platform for carrying a payload, which ultimately defines its purpose. Explore the most common sensor technologies that transform a flying platform into a powerful tool for data acquisition.</p>
+            <div id="sensors-grid" class="grid md:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+        </section>
+
+        <section id="applications" class="mb-16 scroll-mt-24">
+            <h2 class="text-3xl font-bold mb-2 text-center">Applications in Action</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">Drones are tools that solve real-world problems by placing a sensor or tool in a location that is too difficult, expensive, or dangerous for traditional methods. Explore their impact across various sectors.</p>
+            <div id="applications-container"></div>
+        </section>
+
+        <section id="regulations" class="mb-16 scroll-mt-24">
+            <h2 class="text-3xl font-bold mb-2 text-center">Global Regulations Dashboard</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">To ensure safety, aviation authorities have developed comprehensive regulatory frameworks. This dashboard provides an interactive comparison of the two most influential models from the United States (FAA) and the European Union (EASA).</p>
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div id="faa-regulations" class="bg-white p-6 rounded-xl shadow-lg"></div>
+                <div id="easa-regulations" class="bg-white p-6 rounded-xl shadow-lg"></div>
+            </div>
+        </section>
+
+        <section id="future" class="scroll-mt-24">
+            <h2 class="text-3xl font-bold mb-2 text-center">The Future of Flight</h2>
+            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto">The evolution of unmanned aircraft is accelerating, driven by advancements in AI, robotics, and connectivity. Discover the technologies poised to define the next era of aviation.</p>
+            <div id="future-tech-grid" class="grid md:grid-cols-3 gap-8"></div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-6 py-4 text-center">
+            <p>&copy; 2025 UAS Interactive Guide. All information derived from the source report for educational purposes.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const appData = {
+                droneTypes: [
+                    {
+                        name: "Multi-Rotor",
+                        icon: "🚁",
+                        description: "The archetype of modern drones, prized for maneuverability and the ability to hover. Ideal for photography and close-range inspection.",
+                        details: {
+                            pros: "VTOL, hover capability, high maneuverability, ease of use, lower cost.",
+                            cons: "Short flight time, limited range and speed, lower payload capacity, susceptible to wind.",
+                            flightTime: "20-40 mins",
+                            payload: "Low-Medium"
+                        },
+                        chartData: [4, 2, 5, 4] 
+                    },
+                    {
+                        name: "Fixed-Wing",
+                        icon: "✈️",
+                        description: "The marathon runner of the drone world, offering superior endurance, speed, and range for large-scale missions like mapping.",
+                        details: {
+                            pros: "Long endurance and range, high speed, large area coverage, stable in wind, efficient.",
+                            cons: "Requires runway/launcher, cannot hover, less maneuverable in tight spaces.",
+                            flightTime: "1-16+ hrs",
+                            payload: "Medium-High"
+                        },
+                        chartData: [5, 4, 2, 3]
+                    },
+                    {
+                        name: "Single-Rotor",
+                        icon: "🚁",
+                        description: "The heavy-lifters, analogous to conventional helicopters, capable of carrying substantial payloads with long flight times.",
+                        details: {
+                            pros: "Heavy payload capacity, long endurance (gas-powered), VTOL and hover capability.",
+                            cons: "High mechanical complexity, high maintenance and cost, larger safety risk.",
+                            flightTime: "1-5+ hrs",
+                            payload: "Very High"
+                        },
+                        chartData: [4, 5, 4, 2]
+                    },
+                    {
+                        name: "Hybrid VTOL",
+                        icon: "🚀",
+                        description: "A blend of multi-rotor and fixed-wing, offering vertical takeoff and landing with efficient forward flight for operational flexibility.",
+                        details: {
+                            pros: "Combines VTOL with fixed-wing endurance, no runway needed, operational flexibility.",
+                            cons: "High complexity and cost, lower endurance than pure fixed-wing, a performance compromise.",
+                            flightTime: "40-120 mins",
+                            payload: "Medium"
+                        },
+                        chartData: [3, 3, 3, 2]
+                    }
+                ],
+                techSubsystems: [
+                    { name: "Propulsion System", description: "The muscle of the drone, converting energy into thrust. Comprises motors, ESCs, and propellers." },
+                    { name: "Flight Controller", description: "The brain of the drone, a microprocessor that runs flight software, processes sensor data, and sends commands to the motors." },
+                    { name: "IMU", description: "Inertial Measurement Unit. The core of stability, using gyroscopes and accelerometers to sense motion and orientation." },
+                    { name: "GNSS/GPS", description: "Global Navigation Satellite System. Provides the drone's absolute position on the globe for navigation and features like 'Return-to-Home'." },
+                    { name: "Airframe", description: "The physical structure, made from materials like carbon fiber or plastics, balancing strength and weight." }
+                ],
+                sensors: [
+                    { name: "RGB Camera", icon: "📷", description: "Captures visible light for standard photos and videos. Used for inspection, mapping, and cinematography." },
+                    { name: "Thermal Imager", icon: "🌡️", description: "Detects infrared radiation (heat), allowing it to see in darkness. Used in public safety and electrical inspections." },
+                    { name: "LiDAR", icon: "🛰️", description: "Uses laser pulses to create highly accurate 3D models. Can penetrate vegetation to map the ground beneath." },
+                    { name: "Multispectral", icon: "🌿", description: "Captures narrow bands of light (like near-infrared) to assess plant health, crucial for precision agriculture." }
+                ],
+                applications: [
+                    { 
+                        sector: "Commercial & Industrial",
+                        icon: "🏢",
+                        examples: [
+                            { name: "Precision Agriculture", description: "Using multispectral data to monitor crop health, enabling targeted application of water and fertilizer." },
+                            { name: "Infrastructure Inspection", description: "Safely inspecting bridges, power lines, and wind turbines to detect flaws without risking human lives." },
+                            { name: "Logistics & Delivery", description: "Revolutionizing 'last-mile' delivery for packages and critical medical supplies." },
+                            { name: "Archaeology", description: "Discovering and mapping ancient sites hidden by vegetation using LiDAR and photogrammetry." }
+                        ]
+                    },
+                    {
+                        sector: "Public & Scientific",
+                        icon: "🔬",
+                        examples: [
+                            { name: "Military Operations", description: "Providing persistent intelligence, surveillance, reconnaissance (ISR), and precision strike capabilities." },
+                            { name: "Public Safety", description: "Assisting in search and rescue, firefighting, and accident reconstruction with an aerial perspective." },
+                            { name: "Environmental Science", description: "Monitoring wildlife populations, deforestation, and the effects of climate change non-invasively." },
+                            { name: "Atmospheric Research", description: "Collecting data within the atmospheric boundary layer to improve weather forecasting." }
+                        ]
+                    }
+                ],
+                regulations: {
+                    faa: {
+                        title: "🇺🇸 FAA (Use-Based)",
+                        description: "The FAA's rules are primarily determined by the purpose of the flight: Recreational or Commercial (Part 107).",
+                        types: {
+                            recreational: {
+                                title: "Recreational Flyer",
+                                rules: [
+                                    "Pass The Recreational UAS Safety Test (TRUST).",
+                                    "Register drones > 0.55 lbs (250g).",
+                                    "Fly below 400 feet AGL.",
+                                    "Keep drone within Visual Line of Sight (VLOS).",
+                                    "Get authorization (LAANC) for controlled airspace."
+                                ]
+                            },
+                            part107: {
+                                title: "Commercial (Part 107)",
+                                rules: [
+                                    "Obtain a Remote Pilot Certificate (pass knowledge test).",
+                                    "Register all drones used for work.",
+                                    "Fly below 400 feet AGL.",
+                                    "Keep drone within VLOS (waiverable).",
+                                    "Night operations permitted with anti-collision lights."
+                                ]
+                            }
+                        }
+                    },
+                    easa: {
+                        title: "🇪🇺 EASA (Risk-Based)",
+                        description: "EASA's rules are based on the risk of the operation, divided into 'Open', 'Specific', and 'Certified' categories.",
+                        openCategory: {
+                            title: "'Open' Category (Low Risk)",
+                            subcategories: [
+                                { name: "A1", description: "Fly close to people (with C0/C1 drones), but not over crowds." },
+                                { name: "A2", description: "Fly near people (min. 30m distance with C2 drones)." },
+                                { name: "A3", description: "Fly far from people (min. 150m from urban areas)." }
+                            ]
+                        }
+                    }
+                },
+                futureTech: [
+                    { name: "Autonomous Swarms", icon: "🐝", description: "Collectives of drones that coordinate actions to achieve a common goal without direct human control, offering resilience and efficiency." },
+                    { name: "Urban Air Mobility", icon: "🚖", description: "A system of electric-powered VTOL aircraft ('air taxis') to transport people and cargo in cities, bypassing ground traffic." },
+                    { name: "Artificial Intelligence", icon: "🧠", description: "The key enabler for intelligent navigation (even without GPS), object recognition, and automated data analysis." }
+                ]
+            };
+
+            const populateDroneTypes = () => {
+                const grid = document.getElementById('drone-types-grid');
+                grid.innerHTML = appData.droneTypes.map(drone => `
+                    <div class="content-card bg-white p-6 rounded-xl shadow-lg cursor-pointer" onclick="this.querySelector('.details').classList.toggle('hidden')">
+                        <div class="flex items-center mb-4">
+                            <span class="text-4xl mr-4">${drone.icon}</span>
+                            <h3 class="text-xl font-bold">${drone.name}</h3>
+                        </div>
+                        <p class="text-gray-600 mb-4">${drone.description}</p>
+                        <div class="details hidden mt-4 pt-4 border-t">
+                            <p><strong>Pros:</strong> ${drone.details.pros}</p>
+                            <p class="mt-2"><strong>Cons:</strong> ${drone.details.cons}</p>
+                            <div class="mt-4 flex justify-between text-sm bg-gray-100 p-2 rounded-md">
+                                <span><strong>Flight Time:</strong> ${drone.details.flightTime}</span>
+                                <span><strong>Payload:</strong> ${drone.details.payload}</span>
+                            </div>
+                        </div>
+                        <p class="text-blue-500 text-sm mt-2 text-center font-semibold">Click to expand</p>
+                    </div>
+                `).join('');
+            };
+
+            const createDroneChart = () => {
+                const ctx = document.getElementById('droneComparisonChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Endurance & Range', 'Payload Capacity', 'Maneuverability', 'Ease & Cost'],
+                        datasets: appData.droneTypes.map((drone, index) => {
+                            const colors = ['rgba(74, 144, 226, 0.2)', 'rgba(245, 166, 35, 0.2)', 'rgba(126, 211, 33, 0.2)', 'rgba(208, 2, 27, 0.2)'];
+                            const borderColors = ['rgba(74, 144, 226, 1)', 'rgba(245, 166, 35, 1)', 'rgba(126, 211, 33, 1)', 'rgba(208, 2, 27, 1)'];
+                            return {
+                                label: drone.name,
+                                data: drone.chartData,
+                                backgroundColor: colors[index],
+                                borderColor: borderColors[index],
+                                borderWidth: 2,
+                                pointBackgroundColor: borderColors[index],
+                                pointBorderColor: '#fff',
+                                pointHoverBackgroundColor: '#fff',
+                                pointHoverBorderColor: borderColors[index]
+                            };
+                        })
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 5,
+                                pointLabels: {
+                                    font: {
+                                        size: 12
+                                    }
+                                },
+                                ticks: {
+                                    stepSize: 1,
+                                    display: false
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        label += context.formattedValue + ' / 5';
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+
+            const populateTechSubsystems = () => {
+                const container = document.getElementById('tech-subsystems-container');
+                const itemsHtml = appData.techSubsystems.map((item, index) => `
+                    <div class="tech-item p-4 border rounded-lg cursor-pointer hover:bg-blue-50" data-index="${index}">
+                        <h4 class="font-semibold text-lg">${item.name}</h4>
+                    </div>
+                `).join('');
+                container.innerHTML = `
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="md:col-span-1 flex flex-col gap-4">${itemsHtml}</div>
+                        <div id="tech-description" class="md:col-span-2 p-6 bg-gray-100 rounded-lg flex items-center justify-center min-h-[200px]">
+                            <p class="text-gray-500">Select a component to see its description.</p>
+                        </div>
+                    </div>
+                `;
+
+                container.querySelectorAll('.tech-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const index = item.getAttribute('data-index');
+                        const descriptionPanel = document.getElementById('tech-description');
+                        descriptionPanel.innerHTML = `<p class="text-lg">${appData.techSubsystems[index].description}</p>`;
+                        container.querySelectorAll('.tech-item').forEach(i => i.classList.remove('bg-blue-100', 'border-blue-400'));
+                        item.classList.add('bg-blue-100', 'border-blue-400');
+                    });
+                });
+            };
+
+            const populateSensors = () => {
+                const grid = document.getElementById('sensors-grid');
+                grid.innerHTML = appData.sensors.map(sensor => `
+                    <div class="content-card bg-white p-6 rounded-xl shadow-lg text-center">
+                        <span class="text-5xl">${sensor.icon}</span>
+                        <h3 class="text-xl font-bold mt-4 mb-2">${sensor.name}</h3>
+                        <p class="text-gray-600">${sensor.description}</p>
+                    </div>
+                `).join('');
+            };
+            
+            const populateApplications = () => {
+                const container = document.getElementById('applications-container');
+                container.innerHTML = appData.applications.map(appSector => `
+                    <div class="mb-10">
+                        <div class="flex items-center justify-center mb-6">
+                            <span class="text-4xl mr-4">${appSector.icon}</span>
+                            <h3 class="text-2xl font-bold">${appSector.sector}</h3>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            ${appSector.examples.map(example => `
+                                <div class="bg-white p-6 rounded-xl shadow-lg">
+                                    <h4 class="font-semibold text-lg mb-2">${example.name}</h4>
+                                    <p class="text-gray-600">${example.description}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            };
+
+            const populateRegulations = () => {
+                const faaContainer = document.getElementById('faa-regulations');
+                const easaContainer = document.getElementById('easa-regulations');
+
+                const faaData = appData.regulations.faa;
+                faaContainer.innerHTML = `
+                    <h3 class="text-2xl font-bold mb-2 text-center">${faaData.title}</h3>
+                    <p class="text-center text-gray-600 mb-4">${faaData.description}</p>
+                    <div class="flex justify-center mb-4 bg-gray-200 rounded-full p-1">
+                        <button id="faa-recreational-btn" class="tab-button w-1/2 py-2 px-4 rounded-full text-sm font-semibold transition active">Recreational</button>
+                        <button id="faa-part107-btn" class="tab-button w-1/2 py-2 px-4 rounded-full text-sm font-semibold transition">Part 107</button>
+                    </div>
+                    <div id="faa-rules-content"></div>
+                `;
+
+                const easaData = appData.regulations.easa;
+                easaContainer.innerHTML = `
+                    <h3 class="text-2xl font-bold mb-2 text-center">${easaData.title}</h3>
+                    <p class="text-center text-gray-600 mb-4">${easaData.description}</p>
+                    <div class="bg-gray-100 p-4 rounded-lg">
+                        <h4 class="font-semibold text-lg mb-2">${easaData.openCategory.title}</h4>
+                        <ul class="space-y-2">
+                            ${easaData.openCategory.subcategories.map(sub => `
+                                <li><strong>${sub.name}:</strong> ${sub.description}</li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+                
+                const faaRulesContent = faaContainer.querySelector('#faa-rules-content');
+                const recBtn = faaContainer.querySelector('#faa-recreational-btn');
+                const p107Btn = faaContainer.querySelector('#faa-part107-btn');
+
+                const updateFaaContent = (type) => {
+                    const data = faaData.types[type];
+                    faaRulesContent.innerHTML = `
+                        <div class="bg-gray-100 p-4 rounded-lg">
+                            <h4 class="font-semibold text-lg mb-2">${data.title}</h4>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700">
+                                ${data.rules.map(rule => `<li>${rule}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                    if (type === 'recreational') {
+                        recBtn.classList.add('active');
+                        p107Btn.classList.remove('active');
+                    } else {
+                        recBtn.classList.remove('active');
+                        p107Btn.classList.add('active');
+                    }
+                };
+
+                recBtn.addEventListener('click', () => updateFaaContent('recreational'));
+                p107Btn.addEventListener('click', () => updateFaaContent('part107'));
+                updateFaaContent('recreational');
+            };
+            
+            const populateFutureTech = () => {
+                const grid = document.getElementById('future-tech-grid');
+                grid.innerHTML = appData.futureTech.map(tech => `
+                    <div class="content-card bg-white p-6 rounded-xl shadow-lg text-center">
+                        <span class="text-5xl">${tech.icon}</span>
+                        <h3 class="text-xl font-bold mt-4 mb-2">${tech.name}</h3>
+                        <p class="text-gray-600">${tech.description}</p>
+                    </div>
+                `).join('');
+            };
+
+            const setupNavigation = () => {
+                const navLinks = document.querySelectorAll('.nav-link');
+                const sections = document.querySelectorAll('section[id]');
+                const header = document.getElementById('header');
+                const headerHeight = header.offsetHeight;
+            
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            navLinks.forEach(link => {
+                                link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                            });
+                        }
+                    });
+                }, { rootMargin: `-${headerHeight}px 0px 0px 0px`, threshold: 0.3 });
+            
+                sections.forEach(section => observer.observe(section));
+
+                const mobileMenuButton = document.getElementById('mobile-menu-button');
+                const mobileMenu = document.getElementById('mobile-menu');
+                mobileMenuButton.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+
+                document.querySelectorAll('#mobile-menu a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                    });
+                });
+            };
+
+            populateDroneTypes();
+            createDroneChart();
+            populateTechSubsystems();
+            populateSensors();
+            populateApplications();
+            populateRegulations();
+            populateFutureTech();
+            setupNavigation();
+        });
+    </script>
+</body>
+</html>
